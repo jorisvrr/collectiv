@@ -1,0 +1,137 @@
+.header {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: var(--layer-header);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 66px;
+  padding: 14px var(--page-margin);
+  pointer-events: none;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -34px;
+  z-index: -1;
+  background: linear-gradient(#000 30%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.header a,
+.header button {
+  pointer-events: auto;
+}
+.item {
+  padding: 12px 0;
+}
+
+/* The links stand at the right edge until the button appears, then they make room for it */
+.nav {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  transform: translateX(var(--invite-width, 150px));
+  transition: transform 0.5s var(--ease);
+}
+.header .invite {
+  margin-left: -6px;
+  padding: 12px 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0.4s,
+    border-color 0.3s;
+}
+.header .menu {
+  display: none;
+}
+
+/* After the introduction */
+:global([data-past]) .header::before {
+  opacity: 0.92;
+}
+:global([data-past]) .nav {
+  transform: none;
+}
+:global([data-past]) .invite {
+  opacity: 1;
+  visibility: visible;
+}
+
+.corners {
+  position: fixed;
+  left: var(--page-margin);
+  right: var(--page-margin);
+  bottom: 24px;
+  z-index: var(--layer-corners);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  transition:
+    opacity 0.4s,
+    visibility 0.4s;
+}
+.corners a {
+  pointer-events: auto;
+}
+:global([data-past]) .corners {
+  opacity: 0;
+  visibility: hidden;
+}
+:global([data-past]) .corners a {
+  pointer-events: none;
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-sheet);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 90px var(--page-margin) 60px;
+  background: var(--ground);
+  font-size: 42px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.sheet[hidden] {
+  display: none;
+}
+
+:global(.loading) .header,
+:global(.loading) .corners {
+  visibility: hidden;
+}
+
+@media (max-width: 820px) {
+  .nav {
+    display: none;
+  }
+  .header .menu {
+    display: inline-flex;
+  }
+  .corners {
+    bottom: 18px;
+  }
+}
+
+/* Without JavaScript nothing tells the page how far somebody has scrolled, and the menu cannot open */
+:global(html:not(.js)) .header {
+  position: absolute;
+}
+:global(html:not(.js)) .corners {
+  position: absolute;
+  top: calc(100svh - 66px);
+  bottom: auto;
+}
+:global(html:not(.js)) .header .menu {
+  display: none;
+}

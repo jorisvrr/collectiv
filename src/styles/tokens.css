@@ -1,0 +1,39 @@
+/* Design values of the approved prototype. Used everywhere, changed only here. */
+:root {
+  --ground: #000;
+
+  /* text, from light to dark */
+  --text: #ededeb;
+  --text-strong: #b9bbbc;
+  --text-quiet: #b3b5b7;
+  --text-running: #a9abac;
+  --text-answer: #a5a7a8;
+  --text-secondary: #8f9193;
+  --text-unlit: #3c3c3a;
+
+  --line: #36383a;
+  --button-border: #55585b;
+  --field-border: #5a5d60;
+  --search-border: #63666a;
+  --sign: #5d6063;
+  --error: #e0a07a;
+
+  --page-margin: clamp(20px, 2.3vw, 36px);
+  /* titles and the left column start further in on a wide screen */
+  --indent: 6vw;
+  --section-title: clamp(38px, 4.6vw, 76px);
+
+  --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+
+  /* layers, see docs/architecture.md */
+  --layer-scene: 5;
+  --layer-object: 10;
+  --layer-above-object: 12;
+  --layer-letters: 20;
+  --layer-counter: 30;
+  --layer-sheet: 55;
+  --layer-corners: 58;
+  --layer-header: 60;
+  --layer-curtain: 70;
+  --layer-skip: 90;
+}

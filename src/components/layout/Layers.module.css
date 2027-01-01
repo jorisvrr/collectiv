@@ -1,0 +1,68 @@
+/* The canvas covers the largest height a phone can show, so it never changes size while the browser bar moves */
+.steel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--layer-object);
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.still {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--layer-object);
+  width: 200px;
+  height: 200px;
+  margin: -100px;
+  pointer-events: none;
+}
+
+.count {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(45svh + 104px);
+  z-index: var(--layer-counter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  font-size: 11px;
+  font-weight: 480;
+  letter-spacing: 0.075em;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.count s {
+  display: inline-block;
+  text-decoration: none;
+}
+.count b {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+:global(html:not(.loading)) .count {
+  opacity: 0;
+}
+:global(html:not(.js)) .count {
+  display: none;
+}
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-curtain);
+  background: var(--ground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s;
+}
+.curtain[data-closed] {
+  opacity: 1;
+}

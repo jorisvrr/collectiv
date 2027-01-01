@@ -1,0 +1,41 @@
+/* A screen that stays in place while the page scrolls through its section */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+:global(.rm) .stage {
+  position: relative;
+}
+
+/* Only for screen readers */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The same text as in an animation, as normal text. Visible when nothing moves */
+:global(.js:not(.rm)) .plain {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:global(.rm) .plain {
+  position: relative;
+  z-index: var(--layer-above-object);
+  max-width: 1000px;
+  padding: 8vh var(--page-margin) 16vh calc(var(--page-margin) + var(--indent));
+  color: var(--text-secondary);
+  font-size: clamp(24px, 2.6vw, 40px);
+  font-weight: 300;
+  line-height: 1.25;
+}

@@ -1,0 +1,106 @@
+@import './tokens.css';
+
+/*
+ * Classes on <html>:
+ *   rm       everything in the normal flow. The server sends this, so it is also the version without JavaScript
+ *   js       the scripts run. Together with rm: reduced motion
+ *   loading  until the counter has reached 100
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  background: var(--ground);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* the width stays the same when the scrollbar appears after loading */
+  scrollbar-gutter: stable;
+}
+html.loading {
+  overflow: hidden;
+}
+body {
+  background: var(--ground);
+  color: var(--text);
+  font:
+    400 17px/1.5 var(--typeface),
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+button {
+  cursor: pointer;
+}
+b {
+  font-weight: inherit;
+}
+em,
+i {
+  font-style: normal;
+}
+img,
+canvas {
+  display: block;
+}
+h2 {
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+section {
+  position: relative;
+}
+:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 5px;
+}
+
+/* One letter of a label or a year. The scripts turn it */
+[data-letter] {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* A letter or word that a script creates and places itself */
+[data-glyph] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: pre;
+  line-height: 1;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, opacity;
+}
+
+.rm *,
+.rm *::before,
+.rm *::after {
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}

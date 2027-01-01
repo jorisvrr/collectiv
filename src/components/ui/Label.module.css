@@ -1,0 +1,34 @@
+/* Small capitals: navigation, buttons and labels */
+.label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 480;
+  letter-spacing: 0.075em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.label [data-letter] {
+  white-space: pre;
+}
+.quiet {
+  color: var(--text-quiet);
+}
+.quiet:hover {
+  color: var(--text);
+}
+.button {
+  padding: 14px 19px;
+  border: 1px solid var(--button-border);
+  border-radius: 99px;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+.button:hover {
+  border-color: var(--text);
+}
+.large {
+  padding: 21px 32px;
+  font-size: 12px;
+}

@@ -1,0 +1,21 @@
+.hero {
+  height: 255vh;
+}
+.stage {
+  z-index: var(--layer-letters);
+  touch-action: pan-y;
+}
+.title {
+  font-size: inherit;
+  font-weight: inherit;
+}
+:global(.rm) .hero {
+  height: auto;
+}
+:global(.rm) .title {
+  color: var(--text);
+  font-size: clamp(30px, 3.9vw, 64px);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}

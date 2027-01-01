@@ -1,0 +1,61 @@
+.today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(440px, 82vw);
+}
+.title {
+  position: absolute;
+  left: 0;
+  bottom: calc(50% + 24px);
+  font-size: clamp(40px, 4.4vw, 66px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 250;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+.text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 26px);
+  font-size: clamp(20px, 1.7vw, 27px);
+  font-weight: 300;
+  letter-spacing: -0.012em;
+  line-height: 1.36;
+  text-wrap: balance;
+}
+
+/* above the object, so the plates pass behind the text */
+.above {
+  position: fixed;
+  left: 0;
+  bottom: auto;
+  z-index: var(--layer-letters);
+  height: 100svh;
+  visibility: hidden;
+  will-change: transform;
+}
+:global(.rm) .above,
+:global(.js:not(.rm)) .row {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .title {
+    top: calc(50% + 15svh);
+    bottom: auto;
+  }
+  .text {
+    top: calc(50% + 15svh + 56px);
+  }
+}
+
+/* Without JavaScript the row is a normal column */
+:global(html:not(.js)) .row,
+:global(html:not(.js)) .row > * {
+  position: static;
+}
+:global(html:not(.js)) .text {
+  margin-top: 22px;
+}

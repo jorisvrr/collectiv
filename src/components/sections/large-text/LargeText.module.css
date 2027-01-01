@@ -1,0 +1,56 @@
+.large {
+  pointer-events: none;
+}
+.stage {
+  z-index: var(--layer-letters);
+}
+.filings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.below {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: min(560px, calc(100% - 40px));
+  transform: translateX(-50%);
+  color: var(--text-running);
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 350;
+  line-height: 1.42;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+}
+
+:global(.rm) .large {
+  display: flex;
+  flex-direction: column-reverse;
+  height: auto;
+  pointer-events: auto;
+}
+:global(.rm) .filings {
+  display: none;
+}
+:global(.rm) .stage {
+  height: auto;
+}
+:global(.rm) .below {
+  position: static;
+  margin: 0 0 10vh calc(var(--page-margin) + var(--indent));
+  transform: none;
+  text-align: left;
+  opacity: 1;
+}
+:global(.rm) .plain {
+  max-width: none;
+  padding-right: var(--page-margin);
+  padding-bottom: 5vh;
+  color: var(--text);
+  font-size: clamp(38px, 6.4vw, 112px);
+  letter-spacing: -0.032em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
