@@ -105,68 +105,27 @@ test('the dial turns with the mouse and after a press', async ({ page, open }) =
   expect(await scrollPosition(page)).toBe(y);
 });
 
-test('words of Vandaag stay and become the large text', async ({ page, open }) => {
+test('Vandaag leaves before the large text lights up, and returns when scrolling back', async ({ page, open }) => {
   await open('/?nogl');
   const top = await topOf(page, '#woorden');
-  const step = Math.max(810, 620) * 0.64;
-  const words = page.locator('#woorden [data-part="large-stage"] [data-glyph]');
+  const step = 810 * 0.64;
   const today = page.locator('[data-part="today"]');
+  const words = today.locator('[data-part="today-word"]');
+  const light = () => words.evaluateAll((all) => all.map((e) => Number((e as HTMLElement).style.opacity)));
+  const large = page.locator('#woorden [data-word]');
 
   await scrollTo(page, top - 60, 2000);
-  const original = await today.locator('[data-part="today-word"]').evaluateAll((all) =>
-    all.map((e) => {
-      const { left, top: y, height } = e.getBoundingClientRect();
-      return {
-        text: e.textContent ?? '',
-        opacity: Number((e as HTMLElement).style.opacity),
-        left,
-        middle: y + height / 2,
-      };
-    }),
-  );
-  expect(original.every((w) => w.opacity === 1)).toBe(true);
+  expect(Math.min(...(await light()))).toBe(1);
+  for (const word of await large.all()) await expect(word).toBeHidden();
 
-  await scrollTo(page, top + 2, 2000);
-  const kept = await words.evaluateAll((all) =>
-    all
-      .filter(
-        (e) => (e as HTMLElement).style.visibility === 'visible' && Number((e as HTMLElement).style.opacity) > 0.9,
-      )
-      .map((e) => {
-        const { left, top: y, height } = e.getBoundingClientRect();
-        return { text: e.textContent ?? '', left, middle: y + height / 2 };
-      }),
-  );
-  expect(kept.map((w) => w.text).join(' ')).toBe('ondernemers om te bellen?');
-  // the plural is one letter longer than its source, and grows from the same centre: 2.5 pixels, as in the prototype
-  for (const word of kept) {
-    const source = original.find(
-      (w) => word.text.startsWith(w.text.replace(/[.,]/, '')) && Math.abs(w.left - word.left) < 3,
-    );
-    expect(source, `${word.text} starts at its own place`).toBeTruthy();
-    expect(Math.abs((source?.middle ?? 0) - word.middle)).toBeLessThan(2);
-  }
+  // the old text is gone before the first letter of the new one
+  await scrollTo(page, top + step * 0.85, 2000);
+  expect(Math.max(...(await light()))).toBe(0);
+  for (const word of await large.all()) await expect(word).toBeHidden();
 
   await scrollTo(page, top + step * 2.7, 2000);
   await expect(today).toBeHidden();
-  const complete = await words.evaluateAll((all) =>
-    all.map((e) => ({ ...e.getBoundingClientRect().toJSON(), opacity: Number((e as HTMLElement).style.opacity) })),
-  );
-  expect(complete).toHaveLength(9);
-  for (const word of complete) {
-    expect(word.opacity).toBe(1);
-    expect(word.left).toBeGreaterThan(0);
-    expect(word.right).toBeLessThan(1440);
-    expect(word.top).toBeGreaterThan(0);
-    expect(word.bottom).toBeLessThan(810);
-  }
-
-  await scrollTo(page, top + step * 5.2, 2000);
-  expect(await opacity(page.locator('[data-part="large-below"]'))).toBe(1);
 
   await scrollTo(page, top - 60, 2200);
-  const back = await today
-    .locator('[data-part="today-word"]')
-    .evaluateAll((all) => all.map((e) => Number((e as HTMLElement).style.opacity)));
-  expect(back.every((v) => v === 1)).toBe(true);
+  expect(Math.min(...(await light()))).toBe(1);
 });

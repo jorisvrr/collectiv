@@ -1,20 +1,28 @@
-import { largeText, largeTextPlain } from '@/content/page';
+import { Fragment } from 'react';
+import { largeText } from '@/content/page';
 import shared from '../../ui/shared.module.css';
 import { Today } from '../timeline/Today';
 import styles from './LargeText.module.css';
 
-/** Full screen typography. The script adds the words; the words of Vandaag become a part of them. */
+/** The large text after the timeline, in the middle of a black screen. The script places the letters. */
 export function LargeText() {
   return (
     <section id="woorden" className={styles.large}>
       <Today place="above" />
       <div className={`${shared.stage} ${styles.stage}`} data-part="large-stage">
         <canvas className={styles.filings} data-part="filings" aria-hidden="true" />
-        <p className={styles.below} data-part="large-below">
-          {largeText.below}
-        </p>
       </div>
-      <p className={`${shared.plain} ${styles.plain}`}>{largeTextPlain}</p>
+      <p className={`${shared.plain} ${styles.plain}`}>
+        {largeText.map((line, i) => (
+          <span key={i}>
+            {line.map((text) => (
+              <Fragment key={text}>
+                <span>{text}</span>{' '}
+              </Fragment>
+            ))}
+          </span>
+        ))}
+      </p>
     </section>
   );
 }

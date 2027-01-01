@@ -1,4 +1,4 @@
-import { expect, scrollTo, test, topOf } from '../helpers';
+import { expect, inkOfLargeText, scrollTo, test, topOf } from '../helpers';
 
 test('a tap opens an example card and a second tap closes it', async ({ page, open }) => {
   await open();
@@ -40,6 +40,21 @@ test('the browser bar does not move the layout', async ({ page, open }) => {
   await page.waitForTimeout(400);
   expect(await page.locator('#tijdlijn').evaluate((e) => (e as HTMLElement).style.height)).toBe(section);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+});
+
+test('the large text stays in the middle while the browser bar hides', async ({ page, open }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await open('/?nogl');
+  await scrollTo(page, (await topOf(page, '#woorden')) + 4 * 0.64 * 760, 1500);
+  const middle = () =>
+    page.locator('#woorden [data-word]').evaluateAll((all) => {
+      const boxes = all.map((e) => e.querySelector('i')!.getBoundingClientRect()).map((b) => b.top + b.height / 2);
+      return (Math.min(...boxes) + Math.max(...boxes)) / 2;
+    });
+  expect(Math.abs((await middle()) - 380)).toBeLessThan(0.5);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => Math.abs((await middle()) - 422)).toBeLessThan(0.5);
+  for (const row of await inkOfLargeText(page)) expect(Math.abs(row.offset)).toBeLessThanOrEqual(1.5);
 });
 
 test('somebody who turns the phone stays in the same part of the page', async ({ page, open }) => {

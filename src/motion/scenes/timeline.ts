@@ -187,10 +187,10 @@ export class Timeline implements Scene {
     const gather = io(c / 0.68);
     const close = io((c - 0.7) / 0.3);
     const enterCamera = io(enter / 0.9);
-    /* In the next scene the object drifts back, opens and goes dark while the words grow */
-    const leave = io((this.story.words - 0.1) / 1.45);
+    /* In the next scene the object moves to the middle, opens and goes dark. The large text lights up in its place */
+    const leave = io((this.story.words - 0.1) / 1.3);
     const size = (phone ? Math.min(W * 1.2, H * 0.62) : baseSize(view) * 0.92) * lerp(1, 0.5, leave);
-    const x = lerp(this.gatherX, phone ? W * 0.5 : W * 0.6, leave);
+    const x = lerp(this.gatherX, W * 0.5, leave);
     const top = lerp(this.gatherY, H * 0.5, leave);
 
     const angles: number[] = [];
@@ -232,7 +232,7 @@ export class Timeline implements Scene {
       azimuth: lerp(lerp(hero.azimuth, 31, enterCamera), 31 - 20 * close - 16 * leave, gather),
       elevation: lerp(lerp(hero.elevation, 18, enterCamera), 16 - 3 * close, gather),
       dim: lerp(lerp(hero.dim, 1, enterCamera), 1, gather) * (1 - leave * 0.5),
-      fade: 1 - io((this.story.words - 0.45) / 1.05),
+      fade: 1 - io((this.story.words - 0.4) / 0.9),
       warmth: close * (1 - 0.6 * leave),
       x,
       y: top,

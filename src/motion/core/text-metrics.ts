@@ -16,4 +16,11 @@ export class TextMetrics {
     this.context.font = this.font(weight, size);
     return this.context.measureText(text).width;
   }
+
+  /** Where the visible part of the text begins and ends, measured from its starting point. */
+  ink(text: string, size: number, weight: number): { left: number; right: number } {
+    this.context.font = this.font(weight, size);
+    const { actualBoundingBoxLeft, actualBoundingBoxRight } = this.context.measureText(text);
+    return { left: -actualBoundingBoxLeft, right: actualBoundingBoxRight };
+  }
 }

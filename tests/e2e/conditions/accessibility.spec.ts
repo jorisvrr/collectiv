@@ -68,7 +68,7 @@ test('the keyboard reaches everything in the order of the page', async ({ page, 
 test('reduced motion shows all text at once', async ({ page, open }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open('/');
-  await expect(page.getByText('Voor advies, een nieuwe samenwerking')).toBeVisible();
+  await expect(page.getByText('Jouw volgende gast').filter({ visible: true }).first()).toBeVisible();
   const faint = await page.locator('main h1, main h2, main h3, main p').evaluateAll((all) =>
     all
       .filter((e) => e.getClientRects().length && !e.closest('button'))

@@ -7,7 +7,7 @@ const GROUPS = 6;
 
 /**
  * Small steel filings behind the large text. They point towards the pointer, or towards a slowly moving point
- * when there is no pointer. They appear where the object goes dark.
+ * when there is no pointer. They appear where the object goes dark, and leave together with the words.
  */
 export class Filings {
   private readonly context: CanvasRenderingContext2D;
@@ -37,19 +37,19 @@ export class Filings {
     this.angles = new Float32Array(this.columns * this.rows);
   }
 
-  /** q: progress of the large text. px and py: pointer inside the stage. */
-  show(q: number, px: number, py: number): void {
+  /** q: progress of the large text. leave: 0 to 1 while the words leave. px and py: pointer inside the stage. */
+  show(q: number, leave: number, px: number, py: number): void {
     const { stage, context: c, spacing } = this;
-    const { width, height, phone } = stage.view;
+    const { width, height } = stage.view;
     const { now, dt } = stage.clock;
     const live = stage.pointer.active && now - stage.pointer.moved < 6;
     const targetX = live ? px : width * (0.5 + 0.34 * Math.sin(q * 1.5 + now * 0.11));
     const targetY = live ? py : height * (0.5 + 0.3 * Math.cos(q * 1.1 + now * 0.13));
     const object = 1 - io((q - 0.9) / 0.9);
-    const x = (this.x = follow(this.x ?? targetX, lerp(targetX, width * (phone ? 0.5 : 0.64), object), dt, 5));
-    const y = (this.y = follow(this.y ?? targetY, lerp(targetY, height * (phone ? 0.42 : 0.5), object), dt, 5));
+    const x = (this.x = follow(this.x ?? targetX, lerp(targetX, width * 0.5, object), dt, 5));
+    const y = (this.y = follow(this.y ?? targetY, lerp(targetY, height * 0.5, object), dt, 5));
 
-    const visible = io((q - 0.35) / 1.1) * (1 - 0.55 * io((q - 4.2) / 0.5));
+    const visible = io((q - 0.35) / 1.1) * (1 - leave);
     const turn = 1 - Math.exp(-dt * 7);
     const reach = Math.min(width, 1200) * 0.3;
     const paths = Array.from({ length: GROUPS }, () => new Path2D());

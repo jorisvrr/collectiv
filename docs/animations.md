@@ -1,6 +1,6 @@
 # Animations
 
-All formulas come unchanged from the approved prototype. Distances are parts of the screen height, so they keep the same rhythm on every screen. Change a number only after approval, and compare films afterwards (`docs/testing.md`).
+All formulas come unchanged from the approved prototype, except the large text, which the founder changed afterwards (`docs/decisions.md`). Distances are parts of the screen height, so they keep the same rhythm on every screen. Change a number only after approval, and compare films afterwards (`docs/testing.md`).
 
 ## Basics
 
@@ -27,13 +27,35 @@ Scrolling is normal scrolling of the browser. Scenes only follow it. Nothing cat
 | Search field, 1998    | `search-demo.ts`                    | Itself, typing                          | Stops for good when somebody uses it                                                                      |
 | Bars, 2004 and 2021   | `bars.ts`                           | Arrival of the moment                   |                                                                                                           |
 | Vandaag               | `today.ts`                          | Scroll                                  | Stands still for about 2.2 screens                                                                        |
-| Large text            | `large-text.ts`, `filings.ts`       | Scroll, pointer                         | Shared words stay in place and grow. 5.6 steps of 0.64 screen                                             |
+| Large text            | `large-text.ts`, `filings.ts`       | Scroll, pointer                         | Always centred, see below. 6.2 steps of 0.64 screen                                                       |
 | Example cards         | `members.ts` and CSS                | Mouse, tap, keyboard                    | The plate nearest to the pointer turns first                                                              |
 | News                  | `carousel.ts`                       | Itself, drag, buttons, arrows           | Waits while somebody looks, turns a card or uses the keyboard                                             |
 | Signature             | `signature.ts` and CSS              | Once, when visible                      | Eleven strokes in writing order                                                                           |
 | Navigation            | `navigation.ts`                     | Click                                   | A far jump fades out and in, so nobody flies through the page                                             |
 | Footer                | `wordmark.ts`                       | Pointer                                 | The name as a field of bars                                                                               |
 | Labels                | `labels.ts`                         | Pointer, entrance                       | Letters make one turn                                                                                     |
+
+## The large text
+
+Progress `q` counts in steps of 0.64 screen.
+
+| Step        | What happens                                                                          |
+| ----------- | ------------------------------------------------------------------------------------- |
+| 0 to 0.8    | Vandaag leaves. The object moves to the middle and goes dark, until 1.3               |
+| 0.9 to 1.4  | The whole sentence appears very dark, at its final place                              |
+| 1.05 to 2.1 | The first line lights up from the middle to both sides                                |
+| 1.85 to 2.9 | The other words light up one by one                                                   |
+| 2.9 to 5    | Nothing moves. Only the pointer works: 1.3 screens to read                            |
+| 5 to 5.95   | The words drift apart and fade. The text is gone before the screen scrolls on, at 6.2 |
+
+How the lines stay in the middle:
+
+- `place()` decides all places once, from the visible ink of each line. Light is only opacity, so nothing is ever added or removed.
+- Every letter hangs on its own centre. A heavier letter grows to both sides and does not push its neighbours.
+- While drifting apart, every gap in a line grows equally, and the lines move away from the middle line in pairs.
+- On a phone the text follows the visible middle when the browser bar hides.
+
+`tests/e2e/conditions/large-text.spec.ts` measures this on eleven sizes, in every frame, with a moving pointer.
 
 ## Reduced motion
 

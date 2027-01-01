@@ -1,77 +1,84 @@
 import { largeText } from '@/content/page';
-import { clamp, follow, io, lerp } from '../core/easing';
 import { part } from '../core/dom';
+import { clamp, follow, io, lerp } from '../core/easing';
 import type { Frame, Scene, Stage } from '../core/scene';
 import type { Story } from '../core/story';
 import { Filings } from './filings';
 import type { Timeline } from './timeline';
-import type { Today } from './today';
 
 /** Length of the scene in steps. One step is .64 screen. */
-const LENGTH = 5.6;
+const LENGTH = 6.2;
 const STEP = 0.64;
+
+/**
+ * Moments in steps. The complete sentence stands still for 1.3 screens, and it is gone before the screen scrolls on.
+ */
+const SHADOW = { from: 0.9, time: 0.5 };
+const FIRST_LINE = { from: 1.05, spread: 0.5, time: 0.55 };
+const OTHER_WORDS = { from: 1.85, spread: 0.65, time: 0.4 };
+const DRIFT = { from: 5, time: 0.95 };
+
+/** Light of a letter before it lights up, so the whole composition is there from the beginning. */
+const DARK = 0.17;
+/** Measures as a multiple of the text size. */
 const TRACKING = -0.032;
+const SPACE = 0.2;
+const LINE = 1.1;
+/** heavier: extra weight at the pointer. The places are fixed, so more than this would make the letters touch. */
+const WEIGHT = { first: 280, others: 500, heavier: { first: 240, others: 130 } };
+const COLOUR = { first: 'rgb(237,237,235)', others: 'rgb(246,219,184)' };
+
+type Letter = {
+  element: HTMLElement;
+  /** Centre, measured from the centre of its word. It never changes, whatever the weight of the letter is. */
+  x: number;
+  /** When it lights up, and how long that takes. */
+  from: number;
+  time: number;
+  /** Response to the pointer, 0 to 1. */
+  near: number;
+  /** Last written styles. */
+  weight: number;
+  opacity: string;
+};
 
 type Word = {
   element: HTMLElement;
   text: string;
-  /** Remains on the screen at the end. */
-  stays: boolean;
-  line: number;
-  index: number;
-  /** Centre and width in the large text. */
+  first: boolean;
+  letters: Letter[];
+  width: number;
+  /** Centre, measured from the centre of the screen. */
   x: number;
   y: number;
-  width: number;
-  /** Extra width when the word is at its heaviest. */
-  wider: number;
-  /** Place and scale in the last text. */
-  endX: number;
-  endY: number;
-  endScale: number;
-  /** Word of Vandaag that grows into this one, with its centre and scale there. */
-  from: HTMLElement | null;
-  fromX: number;
-  fromY: number;
-  fromScale: number;
-  /** Letters that the word of Vandaag does not have. */
-  ending: HTMLElement | null;
-  /** Order in which the other words light up, 0 to 1. */
-  order: number;
-  /** Response to the pointer and the room it makes for its neighbours. */
-  near: number;
-  shift: number;
-  free: boolean;
+  /** Place in its line and of its line in the text, counted from the middle: -1, 0, 1. */
+  column: number;
+  row: number;
   /** Last written styles. */
-  weight: number;
-  tracking: string;
-  blur: number;
-  colour: string;
+  blur: string;
   hidden: boolean | null;
 };
 
-const withoutMarks = (text: string): string => text.replace(/[.,?]/g, '');
-const weightOf = (word: Word): number => (word.stays ? 560 : 280);
-/** Equal, or the plural of the same word. */
-const related = (small: string, large: string): boolean =>
-  small === large || (small.length > 3 && (large === `${small}en` || large === `${small}s`));
-
 /**
- * Full screen typography. It starts while Vandaag is still on the screen: the words that both texts share stay,
- * grow and move to their new place. The other words light up around them, and at the end only the important ones remain.
- * q is the progress in steps: 0 handover starts, 2.4 sentence complete, 3.4 it opens up, 5 last text complete.
+ * The large text after the timeline. It lights up in the dark where the object was, stands still, and drifts apart.
+ *
+ * Every line is centred on the screen by its visible ink, and all places are decided in layout(). After that nothing
+ * can push a line aside: light is only opacity, the pointer only changes the weight of a letter around its own centre,
+ * and drifting apart moves both halves of a line by the same distance.
  */
 export class LargeText implements Scene {
   private readonly container: HTMLElement;
-  private readonly below: HTMLElement;
   private readonly filings: Filings;
+  /** Words for each part of a line. A part is a line of its own on a narrow screen. */
+  private readonly parts: { line: number; words: Word[] }[];
   private readonly words: Word[];
-  private rows: Word[][] = [];
   private q = -1;
   private top = 0;
   private step = 1;
   private length = 1;
   private size = 1;
+  /** Half of the height that the browser bar of a phone gives back while it is hidden. */
+  private extra = 0;
   /** Null while the scene is on the screen, otherwise whether it is still to come. */
   private ahead: boolean | null = null;
 
@@ -80,337 +87,197 @@ export class LargeText implements Scene {
     private readonly story: Story,
     private readonly section: HTMLElement,
     private readonly timeline: Timeline,
-    private readonly today: Today,
   ) {
     this.container = part(section, 'large-stage');
-    this.below = part(section, 'large-below');
     this.filings = new Filings(stage, part<HTMLCanvasElement>(section, 'filings'));
-    let index = 0;
-    this.words = largeText.lines.flatMap((line, i) =>
-      line.split(' ').map((raw) => {
-        const text = raw.replace('*', '');
-        const element = document.createElement('span');
-        element.dataset.glyph = '';
-        element.ariaHidden = 'true';
-        element.textContent = text;
-        this.container.append(element);
-        return {
-          element,
-          text,
-          stays: raw.startsWith('*'),
-          line: i,
-          index: index++,
-          x: 0,
-          y: 0,
-          width: 0,
-          wider: 0,
-          endX: 0,
-          endY: 0,
-          endScale: 1,
-          from: null,
-          fromX: 0,
-          fromY: 0,
-          fromScale: 1,
-          ending: null,
-          order: 0,
-          near: 0,
-          shift: 0,
-          free: false,
-          weight: 0,
-          tracking: '',
-          blur: 0,
-          colour: '',
-          hidden: null,
-        };
-      }),
+    this.parts = largeText.flatMap((line, i) =>
+      line.map((text) => ({ line: i, words: text.split(' ').map((word) => this.createWord(word, i === 0)) })),
     );
+    this.words = this.parts.flatMap(({ words }) => words);
   }
 
   layout(): void {
-    const { width: W, height: H, phone } = this.stage.view;
+    const { height } = this.stage.view;
     const { rail, unit } = this.timeline;
     this.step = unit * STEP;
     this.length = LENGTH * this.step;
-    this.section.style.height = `${this.length + H}px`;
-    this.section.style.marginTop = `${-(rail.length - rail.hold + H)}px`;
+    this.section.style.height = `${this.length + height}px`;
+    this.section.style.marginTop = `${-(rail.length - rail.hold + height)}px`;
     this.top = this.stage.view.top(this.section);
-    this.placeSentence(phone ? 20 : W * 0.055);
-    this.placeEnd(phone ? 20 : W * 0.055);
-    for (const word of this.words) {
-      word.element.style.fontSize = `${this.size}px`;
-      word.weight = 0;
-      word.tracking = '';
-      word.hidden = null;
-    }
+    this.place();
     this.ahead = null;
-    this.share();
     this.filings.layout();
   }
 
   update({ dt }: Frame): void {
     const { view, pointer } = this.stage;
-    const { width: W, height: H } = view;
     const y = view.y - this.top;
-    if (y < -H || y > this.length + H) {
+    if (y < -view.height || y > this.length + view.height) {
       this.q = this.story.words = clamp(y / this.step, -1, LENGTH + 1);
       const ahead = y < 0;
       if (this.ahead === ahead) return;
       this.ahead = ahead;
       for (const word of this.words) this.hide(word, true);
-      this.below.style.opacity = '0';
       return;
     }
     this.ahead = null;
     const target = y / this.step;
     const q = Math.abs(this.q - target) < 0.0004 ? target : follow(this.q, target, dt, 7);
     this.q = this.story.words = q;
-    const box = this.container.getBoundingClientRect();
+    this.extra = follow(this.extra, Math.max(0, window.innerHeight - view.height) / 2, dt, 6);
+
     const px = pointer.x;
-    const py = pointer.y - box.top;
-    this.makeRoom(px, py, dt);
-    for (const word of this.words) this.show(word, q, W, H);
-    const appear = io((q - 4.6) / 0.4);
-    this.below.style.opacity = String(appear);
-    this.below.style.transform = `translate(-50%,${((1 - appear) * 24).toFixed(1)}px)`;
-    this.filings.show(q, px, py);
+    const py = pointer.y - this.container.getBoundingClientRect().top;
+    const drift = io((q - DRIFT.from) / DRIFT.time);
+    for (const word of this.words) this.show(word, q, drift, px, py, dt);
+    this.filings.show(q, drift, px, py);
   }
 
   dispose(): void {
     for (const { element } of this.words) element.remove();
   }
 
-  private measure(text: string, size: number, weight: number): number {
-    return this.stage.text.width(text, size, weight) + TRACKING * size * text.length;
-  }
-
-  /** The largest size at which the sentence fits, and the place of every word. */
-  private placeSentence(margin: number): void {
-    const { width: W, height: H, phone } = this.stage.view;
-    type Placed = { word: Word; x: number; width: number };
-    const room = W - margin * 2;
-    const widest = (rows: Placed[][]) =>
-      Math.max(...rows.map((row) => row[row.length - 1].x + row[row.length - 1].width));
-    let size = phone ? Math.min(W * 0.125, H * 0.07) : Math.min(H * 0.152, W * 0.1);
-    let rows: Placed[][];
-    for (; ; size *= 0.97) {
-      const space = size * 0.2;
-      rows = [];
-      if (phone) {
-        let row: Placed[] = [];
-        let x = 0;
-        for (const word of this.words) {
-          const width = this.measure(word.text, size, weightOf(word));
-          if (x + width > room && row.length) {
-            rows.push(row);
-            row = [];
-            x = 0;
-          }
-          row.push({ word, x, width });
-          x += width + space;
-        }
-        rows.push(row);
-        if (rows.length * size * 1.04 < H * 0.66 && widest(rows) <= room + 1) break;
-      } else {
-        rows = largeText.indents.map((indent, line) => {
-          let x = indent * size;
-          return this.words
-            .filter((word) => word.line === line)
-            .map((word) => {
-              const width = this.measure(word.text, size, weightOf(word));
-              const placed = { word, x, width };
-              x += width + space;
-              return placed;
-            });
-        });
-        if (widest(rows) < room && rows.length * size * 1.02 < H * 0.8 - (H < 480 ? 40 : 0)) break;
-      }
-    }
-    this.size = size;
-    const first = H / 2 - (rows.length - 1) * size * 0.51 + (phone ? 0 : size * 0.06);
-    rows.forEach((row, i) =>
-      row.forEach(({ word, x, width }) => {
-        word.x = margin + x + width / 2;
-        word.y = first + i * size * 1.02;
-        word.width = width;
-        word.wider = this.measure(word.text, size, weightOf(word) + 260) - width;
-      }),
-    );
-    this.rows = rows.map((row) => row.map(({ word }) => word));
-  }
-
-  /** The words that remain come together in the middle, on one line when that fits. */
-  private placeEnd(margin: number): void {
-    const { width: W, height: H, phone } = this.stage.view;
-    const { size } = this;
-    const gap = size * 0.24;
-    const words = this.words.filter((word) => word.stays);
-    const total = words.reduce((sum, word) => sum + word.width + gap, -gap);
-    const fit = (W - margin * 2) / total;
-    const scale = fit > 0.72 ? Math.min(1.12, fit) : 1;
-    const rows: { word: Word; x: number }[][] = [[]];
-    let x = 0;
-    words.forEach((word, i) => {
-      const full = x + word.width * scale > W - margin * 2 + 1;
-      const newLine = fit < 1 && phone && word.line !== words[i - 1]?.line;
-      if (x && (full || newLine)) {
-        rows.push([]);
-        x = 0;
-      }
-      rows[rows.length - 1].push({ word, x });
-      x += (word.width + gap) * scale;
+  private createWord(text: string, first: boolean): Word {
+    const element = document.createElement('span');
+    element.dataset.glyph = '';
+    element.dataset.word = text;
+    element.ariaHidden = 'true';
+    element.style.color = first ? COLOUR.first : COLOUR.others;
+    const letters = [...text].map((character) => {
+      const letter = document.createElement('i');
+      letter.textContent = character;
+      element.append(letter);
+      return { element: letter, x: 0, from: 0, time: 1, near: 0, weight: 0, opacity: '' };
     });
-    rows.forEach((row, i) => {
-      const last = row[row.length - 1];
-      const width = last.x + last.word.width * scale;
-      for (const { word, x } of row) {
-        word.endX = W / 2 - width / 2 + x + (word.width * scale) / 2;
-        word.endY = H * 0.44 + (i - (rows.length - 1)) * size * 1.05;
-        word.endScale = scale;
-      }
-    });
+    this.container.append(element);
+    return { element, text, first, letters, width: 0, x: 0, y: 0, column: 0, row: 0, blur: '', hidden: null };
   }
 
   /**
-   * Which words of Vandaag return in the large sentence? Looked up from the end, so the last words of both texts
-   * find each other. A word that would touch another one on its way is left out.
+   * The first line lights up from the middle to both sides, so the visible part is never on one side of the screen.
+   * The other words follow in the order of reading.
    */
-  private share(): void {
-    const { today, size } = this;
-    const paragraph = today.words[0].parentElement as HTMLElement;
-    const scale = parseFloat(getComputedStyle(paragraph).fontSize) / size;
-    const kept: Word[] = [];
-    const meets = (a: Word, b: Word) =>
-      [0, 0.2, 0.4, 0.6, 0.8].some((t) => {
-        const s = lerp(scale, 1, t);
-        const dx = Math.abs(lerp(a.fromX - b.fromX, a.x - b.x, t));
-        const dy = Math.abs(lerp(a.fromY - b.fromY, a.y - b.y, t));
-        return dx < ((a.width + b.width) / 2) * s && dy < size * s * 0.8;
-      });
-
-    for (const word of this.words) {
-      word.from = null;
-      word.ending = null;
-      word.fromScale = scale;
-      word.element.textContent = word.text;
-    }
-    today.kept.clear();
-    const candidates = [...this.words].reverse();
-    for (const element of [...today.words].reverse()) {
-      const text = element.textContent ?? '';
-      let x = this.timeline.rest;
-      let y = element.offsetHeight / 2;
-      for (let e: Element | null = element; e instanceof HTMLElement && e !== today.element; e = e.offsetParent) {
-        x += e.offsetLeft;
-        y += e.offsetTop;
+  private decideOrder(): void {
+    const first = this.words.filter((word) => word.first);
+    const half = Math.max(...first.map((word) => Math.abs(word.x) + word.width / 2));
+    for (const word of first)
+      for (const letter of word.letters) {
+        letter.from = FIRST_LINE.from + (Math.abs(word.x + letter.x) / half) * FIRST_LINE.spread;
+        letter.time = FIRST_LINE.time;
       }
-      const word = candidates.find((candidate) => {
-        if (candidate.from || !related(withoutMarks(text), withoutMarks(candidate.text))) return false;
-        candidate.fromX = x + (candidate.width * scale) / 2;
-        candidate.fromY = y;
-        return !kept.some((other) => meets(candidate, other));
-      });
-      if (!word) continue;
-      kept.push(word);
-      today.kept.add(element);
-      word.from = element;
-      let same = 0;
-      while (same < word.text.length && word.text[same] === text[same]) same++;
-      word.ending = document.createElement('i');
-      word.ending.textContent = word.text.slice(same);
-      word.element.replaceChildren(word.text.slice(0, same), word.ending);
-    }
-    const others = this.words.filter((word) => !word.from);
-    others.forEach((word, i) => (word.order = i / Math.max(1, others.length - 1)));
-    today.invalidate();
+    const others = this.words.filter((word) => !word.first);
+    others.forEach((word, i) => {
+      for (const letter of word.letters) {
+        letter.from = OTHER_WORDS.from + (i / (others.length - 1)) * OTHER_WORDS.spread;
+        letter.time = OTHER_WORDS.time;
+      }
+    });
   }
 
-  /** Words near the pointer get heavier and wider. The rest of the line moves aside by exactly that much, so the spaces stay equal. */
-  private makeRoom(px: number, py: number, dt: number): void {
-    const { active } = this.stage.pointer;
-    for (const row of this.rows) {
-      for (const word of row) {
-        const distance = Math.hypot((word.x - px) / 1.5, word.y - py) / (this.size * 2.3);
-        word.near = follow(word.near, active && word.free ? io(1 - distance) : 0, dt, 6);
-      }
-      let x = -row.reduce((sum, word) => sum + word.near * word.wider, 0) / 2;
-      for (const word of row) {
-        const extra = word.near * word.wider;
-        word.shift = x + extra / 2;
-        x += extra;
-      }
+  /** Three lines where they leave enough black around them. A phone and a narrow screen get the shorter lines. */
+  private place(): void {
+    const { width: W, height: H, phone } = this.stage.view;
+    let size = phone ? Math.min(W * 0.081, H * 0.0455) : Math.min(H * 0.0988, W * 0.065);
+    const whole = largeText.map((_, line) =>
+      this.parts.filter((piece) => piece.line === line).flatMap((piece) => piece.words),
+    );
+    const broken = this.parts.map((piece) => piece.words);
+    const widest = (rows: Word[][]) => Math.max(...rows.map((row) => this.placeRow(row, size)));
+    let rows = whole;
+    if (phone || widest(whole) > W * 0.8) {
+      rows = broken;
+      while (widest(rows) > W - 40) size *= 0.97;
     }
+    this.size = size;
+    rows.forEach((row, i) => {
+      this.placeRow(row, size);
+      row.forEach((word, k) => {
+        word.column = k - (row.length - 1) / 2;
+        word.row = i - (rows.length - 1) / 2;
+        word.y = word.row * LINE * size;
+        word.element.style.fontSize = `${size}px`;
+        word.hidden = null;
+        for (const letter of word.letters) {
+          letter.element.style.left = `${letter.x.toFixed(3)}px`;
+          letter.weight = 0;
+          letter.opacity = '';
+        }
+      });
+    });
+    this.decideOrder();
   }
 
-  private show(word: Word, q: number, W: number, H: number): void {
+  /** Places a line around the middle of the screen. Returns its width. */
+  private placeRow(row: Word[], size: number): number {
+    const { text } = this.stage;
+    let x = 0;
+    for (const word of row) {
+      const weight = this.weight(word);
+      const tracking = TRACKING * size;
+      // measured as a whole word, so the pairs of letters keep their own distance
+      word.width = text.width(word.text, size, weight) + tracking * (word.letters.length - 1);
+      word.letters.forEach((letter, i) => {
+        const character = text.width(word.text[i], size, weight);
+        const end = text.width(word.text.slice(0, i + 1), size, weight) + tracking * i;
+        letter.x = end - character / 2 - word.width / 2;
+      });
+      word.x = x + word.width / 2;
+      x += word.width + SPACE * size;
+    }
+    const first = row[0];
+    const last = row[row.length - 1];
+    const left = text.ink(first.text[0], size, this.weight(first)).left;
+    const end = last.text[last.text.length - 1];
+    const right =
+      last.x + last.width / 2 - text.width(end, size, this.weight(last)) + text.ink(end, size, this.weight(last)).right;
+    for (const word of row) word.x -= (left + right) / 2;
+    return right - left;
+  }
+
+  private weight(word: Word): number {
+    return word.first ? WEIGHT.first : WEIGHT.others;
+  }
+
+  private show(word: Word, q: number, drift: number, px: number, py: number, dt: number): void {
     const { size } = this;
-    const { from, stays } = word;
-    const cx = W / 2;
-    const cy = H / 2;
-    const arrive = io(from ? (q - 0.3 - (word.y / H) * 0.2) / 1.05 : (q - 1.12 - word.order * 0.9) / 0.4);
-    const leave = stays ? 0 : io((q - 3.4 - (Math.abs(word.x - cx) / W) * 0.12) / 0.7);
-    const gather = stays ? io((q - 3.7 - word.index * 0.003) / 0.9) : 0;
-    const warmth = stays ? io((q - (from ? 0.7 : 1.5)) / 1.1) : 0;
-    let { x, y } = word;
-    let scale = 1;
-    let weight = weightOf(word);
-    let tracking = TRACKING;
-    let opacity: number;
-    let blur = 0;
-    if (from) {
-      x = lerp(word.fromX, x, arrive);
-      y = lerp(word.fromY, y, arrive);
-      scale = lerp(word.fromScale, 1, arrive);
-      weight = lerp(300, weight, arrive);
-      tracking = lerp(-0.012, tracking, arrive);
-      opacity = q > 0 ? 1 : 0;
-    } else {
-      y += (1 - arrive) * size * 0.1;
-      opacity = arrive;
-    }
-    if (leave > 0) {
-      x += (x - cx) * leave * 0.55;
-      y += (y - cy) * leave * 0.6 - leave * H * 0.03;
-      opacity *= lerp(1, 0.13, leave) * (1 - io((q - 4.3) / 0.5));
-      blur = leave * 4;
-      weight = lerp(weight, 160, leave);
-    }
-    if (gather > 0) {
-      x = lerp(x, word.endX, gather);
-      y = lerp(y, word.endY, gather);
-      scale = lerp(scale, word.endScale, gather);
-    }
-    word.free = arrive > 0.96 && leave < 0.05 && gather < 0.05;
-    if (opacity < 0.004) {
+    const { width: W, height: H } = this.stage.view;
+    const gone = io((q - DRIFT.from - 0.12) / (DRIFT.time - 0.2));
+    const shadow = DARK * io((q - SHADOW.from) / SHADOW.time);
+    if (shadow <= 0 || gone >= 1) {
       this.hide(word, true);
       return;
     }
     this.hide(word, false);
 
+    // every gap in a line grows by the same distance, so the line stays in the middle
+    const x = W / 2 + word.x + word.column * drift * size * 0.62;
+    const y = H / 2 + this.extra + word.y + word.row * drift * size * 0.5;
     const { style } = word.element;
-    const roundedWeight = Math.round((weight + word.near * 260) / 10) * 10;
-    if (word.weight !== roundedWeight) {
-      word.weight = roundedWeight;
-      style.fontWeight = String(roundedWeight);
+    style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
+    style.opacity = (1 - gone).toFixed(3);
+    const blur = drift > 0.02 ? `blur(${(drift * size * 0.045).toFixed(1)}px)` : '';
+    if (word.blur !== blur) {
+      word.blur = blur;
+      style.filter = blur;
     }
-    const roundedTracking = tracking.toFixed(3);
-    if (word.tracking !== roundedTracking) {
-      word.tracking = roundedTracking;
-      style.letterSpacing = `${roundedTracking}em`;
-    }
-    const roundedBlur = blur > 0.6 ? Math.round(blur) : 0;
-    if (word.blur !== roundedBlur) {
-      word.blur = roundedBlur;
-      style.filter = roundedBlur ? `blur(${roundedBlur}px)` : 'none';
-    }
-    if (word.ending) word.ending.style.opacity = io((q - 0.9) / 0.5).toFixed(3);
-    style.transform = `translate(${(x + word.shift).toFixed(2)}px,${y.toFixed(2)}px) translate(-50%,-50%) scale(${scale.toFixed(4)})`;
-    style.opacity = opacity.toFixed(3);
-    const light = 237 * (from ? 1 : lerp(0.3, 1, arrive));
-    const channel = (cool: number, warm: number) => Math.trunc(lerp(cool, warm, warmth));
-    const colour = `rgb(${channel(light, 246)},${channel(light, 219)},${channel(light - 2, 184)})`;
-    if (word.colour !== colour) {
-      word.colour = colour;
-      style.color = colour;
+
+    const base = this.weight(word);
+    const heavier = word.first ? WEIGHT.heavier.first : WEIGHT.heavier.others;
+    const { active } = this.stage.pointer;
+    for (const letter of word.letters) {
+      const light = io((q - letter.from) / letter.time);
+      const distance = Math.hypot((x + letter.x - px) / 1.4, y - py) / (size * 2.4);
+      letter.near = follow(letter.near, active ? io(1 - distance) * light * (1 - drift) : 0, dt, 6);
+      const weight = Math.round((base + letter.near * heavier) / 10) * 10;
+      if (letter.weight !== weight) {
+        letter.weight = weight;
+        letter.element.style.fontWeight = String(weight);
+      }
+      const opacity = lerp(shadow, 1, light).toFixed(3);
+      if (letter.opacity !== opacity) {
+        letter.opacity = opacity;
+        letter.element.style.opacity = opacity;
+      }
     }
   }
 

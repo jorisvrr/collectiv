@@ -2,24 +2,17 @@ import { clamp, io, QUARTER, settle } from '../core/easing';
 
 /**
  * Vandaag, the last moment on the line. It lies above the object, so the plates pass behind the text.
- * The next scene takes over some of its words.
+ * It leaves before the large text lights up in the middle of the screen.
  */
 export class Today {
-  /** Words that stay on the screen and grow into the large text. Set by that scene. */
-  readonly kept = new Set<HTMLElement>();
   private visible: boolean | null = null;
   private drawn = '';
 
   constructor(
-    readonly element: HTMLElement,
+    private readonly element: HTMLElement,
     private readonly letters: HTMLElement[],
-    readonly words: HTMLElement[],
+    private readonly words: HTMLElement[],
   ) {}
-
-  /** Draw again after the kept words have changed. */
-  invalidate(): void {
-    this.drawn = '';
-  }
 
   /** x: place on the screen. arrival: 0 to 1. handover: progress of the large text. */
   show(x: number, arrival: number, handover: number): void {
@@ -45,11 +38,7 @@ export class Today {
     const last = this.words.length - 1;
     this.words.forEach((word, j) => {
       const appear = io((arrival - 0.4 - (j / last) * 0.25) / 0.35);
-      const opacity = this.kept.has(word)
-        ? handover > 0
-          ? 0
-          : appear
-        : appear * (1 - io((handover - (j / last) * 0.22) / 0.42));
+      const opacity = appear * (1 - io((handover - (j / last) * 0.22) / 0.42));
       word.style.opacity = String(opacity);
     });
   }

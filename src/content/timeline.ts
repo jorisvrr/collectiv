@@ -20,7 +20,8 @@ export const timeline = {
   },
   today: {
     title: 'Vandaag',
-    text: 'Bijna iedere ondernemer staat online, met foto’s, beoordelingen en een nummer om te bellen.',
+    // proposal, it leads to the large text. Not yet approved by the founder
+    text: 'Bijna iedere ondernemer staat online. Toch komen nieuwe gasten nog vaak op aanraden van iemand die ze kennen.',
   },
 };
 

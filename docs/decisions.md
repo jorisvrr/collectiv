@@ -2,6 +2,24 @@
 
 Numbers such as D-91 refer to `decisions.md` in the handoff. Newest first in importance, not in time.
 
+## Changes by the founder after the handoff
+
+These replace the handoff. The handoff itself is read-only and still shows the old version.
+
+| Date           | Decision                                                                                                                                                                       | Replaces                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| 1 January 2027 | The large text after the timeline is "Jouw volgende gast / is misschien al vaste gast / bij een ander." The explanation below it is gone                                       | "Hoeveel ondernemers ken je goed genoeg om te bellen?" and "Voor advies, een nieuwe samenwerking…" |
+| 1 January 2027 | Every line of it stays in the middle of the screen during the whole animation, also with a pointer. About 35% smaller, first line light and white, the others medium and cream | Lines with indents, and words that flew in from Vandaag                                            |
+| 1 January 2027 | Blue Hour is the reference for scale, calm and timing. The black around the text is part of the design                                                                         |                                                                                                    |
+
+Chosen while building this, and open to change:
+
+- The first line lights up from the middle to both sides. From left to right, the visible part would stand left of the middle for a while.
+- On a phone the second line breaks after "al". Three lines fit, but leave too little black beside them.
+- At the pointer the cream words become less heavy than the white line (130 and 240 extra). Their places are fixed, and heavier letters would touch each other.
+- The section is 0.6 steps (0.4 screen) longer, for reading time.
+- The object moves to the middle before it goes dark, so the text lights up in its place.
+
 ## Technical choices
 
 | Choice                                                                       | Why                                                                                                                                 | Consequence                                                                                         |

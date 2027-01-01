@@ -129,9 +129,18 @@ const work = async (list) => {
       used = Boolean(state.do);
     }
     // the end of the page depends on letter widths, which differ a little between computers
-    const y = state.at.endsWith('scrollHeight')
+    let y = state.at.endsWith('scrollHeight')
       ? await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
       : positions?.[state.name];
+    // the large text has another length than in the prototype, so everything after it starts at another place
+    const after = positions?.['35-who-we-look-for'];
+    if (!state.at.endsWith('scrollHeight') && y >= after)
+      y +=
+        (await page.evaluate(() => {
+          let top = innerHeight * 0.05;
+          for (let e = document.querySelector('#leden'); e; e = e.offsetParent) top += e.offsetTop;
+          return Math.round(top);
+        })) - Math.round(after);
     if (y === undefined) {
       console.error('No stored position for', state.name);
       continue;

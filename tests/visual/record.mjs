@@ -166,7 +166,13 @@ const record = async (browser, film) => {
       await page.waitForTimeout(15);
     }
     await page.evaluate(() => window.__fast(90));
-    path = film.times.map((t, i) => [t, positions[film.name][i]]);
+    // the large text was made longer than in the prototype, so the films after it start lower on the page
+    const longer = await page.evaluate((steps) => {
+      const { offsetHeight } = document.querySelector('#woorden');
+      return Math.round(offsetHeight - innerHeight - steps * 0.64 * Math.max(innerHeight, 620));
+    }, 5.6);
+    const shift = Number(film.name.slice(0, 2)) > 7 ? longer : 0;
+    path = film.times.map((t, i) => [t, positions[film.name][i] + shift]);
     if (film.screensFromEnd) {
       // another computer may round the lines of text differently, so the end of the page is measured here
       const end = await page.evaluate(() => document.documentElement.scrollHeight);

@@ -99,7 +99,7 @@ export const startExperience = async (root: HTMLElement, options: ExperienceOpti
     ? null
     : new Today(todayElement, parts(todayElement, 'today-letter'), parts(todayElement, 'today-word'));
   const timeline = add(new Timeline(stage, story, required('tijdlijn'), hero, today));
-  if (today) add(new LargeText(stage, story, required('woorden'), timeline, today));
+  if (today) add(new LargeText(stage, story, required('woorden'), timeline));
   const cards = root.querySelector<HTMLElement>('#kaartjes');
   if (cards) add(new Members(stage, cards, parts(cards, 'member')));
   const news = section('nieuws');

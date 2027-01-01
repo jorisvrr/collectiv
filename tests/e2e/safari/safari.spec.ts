@@ -1,4 +1,4 @@
-import { expect, opacity, scrollInto, scrollTo, test, topOf } from '../helpers';
+import { expect, inkOfLargeText, scrollInto, scrollTo, test, topOf } from '../helpers';
 
 /* The engine of Safari on this computer. It does not replace a check on a real iPhone: see docs/testing.md. */
 
@@ -23,8 +23,10 @@ test('the introduction, the large text and the cards', async ({ page, open }) =>
     .locator('#begin [data-glyph]')
     .evaluateAll((all) => all.map((e) => Number((e as HTMLElement).style.opacity)));
   expect(Math.min(...glyphs)).toBeGreaterThan(0.99);
-  await scrollInto(page, '#woorden', 0.93, 2000);
-  expect(await opacity(page.locator('[data-part="large-below"]'))).toBeGreaterThan(0.98);
+  await scrollInto(page, '#woorden', 0.65, 2000);
+  const letters = page.locator('#woorden [data-word] i');
+  expect(Math.min(...(await letters.evaluateAll((all) => all.map((e) => Number(e.style.opacity)))))).toBe(1);
+  for (const row of await inkOfLargeText(page)) expect(Math.abs(row.offset)).toBeLessThanOrEqual(1.5);
   await scrollTo(page, (await topOf(page, '#kaartjes')) - 120, 700);
   const card = page.locator('[data-part="member"]').first();
   await card.click();

@@ -10,13 +10,13 @@ npm run build
 npm run test
 ```
 
-| Group              | Checks                                                                                                                                                                                                       | Start one group                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| `unit`             | Curves, region of the object, addresses, form on the server with a local mail server                                                                                                                         | `npm run test:unit`                                 |
-| `desktop`          | Loading, object, navigation, benefits, timeline, dial, search field, large text, cards, news, form, questions, footer                                                                                        | `npm run test -- --project=desktop`                 |
-| `phone`            | Tapping, menu, browser bar, turning the phone                                                                                                                                                                | `npm run test -- --project=phone`                   |
-| `conditions`       | 13 screen sizes, 200% zoom, accessibility (axe), keyboard order, approved text, security headers, addresses, no JavaScript, no WebGL, lost context, released memory, slow and broken downloads, layout shift | `npm run test -- --project=conditions`              |
-| `safari`, `iphone` | The most important parts in the engine of Safari                                                                                                                                                             | `npm run test -- --project=safari --project=iphone` |
+| Group              | Checks                                                                                                                                                                                                                                                    | Start one group                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `unit`             | Curves, region of the object, addresses, form on the server with a local mail server                                                                                                                                                                      | `npm run test:unit`                                 |
+| `desktop`          | Loading, object, navigation, benefits, timeline, dial, search field, large text, cards, news, form, questions, footer                                                                                                                                     | `npm run test -- --project=desktop`                 |
+| `phone`            | Tapping, menu, browser bar, turning the phone                                                                                                                                                                                                             | `npm run test -- --project=phone`                   |
+| `conditions`       | 13 screen sizes, the alignment of the large text on 11 sizes, 200% zoom, accessibility (axe), keyboard order, approved text, security headers, addresses, no JavaScript, no WebGL, lost context, released memory, slow and broken downloads, layout shift | `npm run test -- --project=conditions`              |
+| `safari`, `iphone` | The most important parts in the engine of Safari                                                                                                                                                                                                          | `npm run test -- --project=safari --project=iphone` |
 
 Install the browsers once with `node node_modules/@playwright/test/cli.js install chromium webkit`.
 
@@ -56,6 +56,11 @@ Look at the pictures and the sheets yourself. The films found a wrong order of t
 | Pictures tablet, 45                                           | At most 1.68%, footer 4.0%                               |
 | Pictures phone, 45                                            | At most 1.76%, footer 7.2%                               |
 | Reduced motion, 36                                            | At most 2.21%, two exceptions below                      |
+
+The large text was changed afterwards on purpose, so these always differ now: pictures `28` to `34` and `51`, and film 07. Compare them with `docs/decisions.md`, not with the approved pictures. The tools look at everything after this section a little lower on the page, because the section became longer. After the change all other pictures (desktop, tablet, phone, and reduced motion on desktop and phone) and films 06, 08 and 09 were compared again. Nothing else changed. These numbers are higher than in the table, without a visible difference:
+
+- Reduced motion: `35-who-we-look-for` on a phone 3.6%, and `45-footer` on desktop 3.0%. They stand up to one pixel higher or lower, because the section before them has another height.
+- Film 06 on a phone: 0.68% on average against the approved film, because of the brightness of the object, explained below. The table compares with the prototype on the same computer.
 
 What remains, and why:
 

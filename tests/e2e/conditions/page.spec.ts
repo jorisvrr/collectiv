@@ -54,6 +54,10 @@ const approved = new URL(
   '../../../../COLLECTIV-Development-Handoff/documentation/approved-copy.md',
   `file://${__filename}`,
 );
+/* The founder replaced these texts after the handoff: see docs/decisions.md. */
+const replaced =
+  /^(Bijna iedere ondernemer staat online, met|Hoeveel ondernemers ken je|Voor advies, een nieuwe samenwerking)/;
+const replacements = ['Jouw volgende gast is misschien al vaste gast bij een ander.', 'Toch komen nieuwe gasten'];
 test('the page contains all approved text', async ({ page }) => {
   test.skip(!existsSync(approved), 'the handoff folder is not on this computer');
   const markdown = readFileSync(approved, 'utf8').split('### Still missing')[0];
@@ -78,7 +82,9 @@ test('the page contains all approved text', async ({ page }) => {
   await page.goto('/?nogl');
   const normal = (text: string) => text.replace(/\s+/g, '').toLowerCase();
   const shown = normal(await page.evaluate(() => document.body.textContent ?? ''));
-  expect(texts.filter((text) => !shown.includes(normal(text)))).toEqual([]);
+  expect(texts.filter((text) => !replaced.test(text) && !shown.includes(normal(text)))).toEqual([]);
+  expect(texts.filter((text) => replaced.test(text) && shown.includes(normal(text)))).toEqual([]);
+  expect(replacements.filter((text) => !shown.includes(normal(text)))).toEqual([]);
 });
 
 test.describe('without JavaScript', () => {

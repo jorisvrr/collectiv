@@ -69,13 +69,8 @@ export const situation = [
   `Met ${site.name} brengen we die eigenaren bij elkaar. We kiezen iedere zaak zelf en beginnen met een kleine groep, zodat je elkaar echt leert kennen.`,
 ];
 
-/** The large text. Words with a star remain at the end, indent is a multiple of the text size. */
-export const largeText = {
-  lines: ['Hoeveel ondernemers', 'ken je *goed *genoeg', '*om *te *bellen?'],
-  indents: [0, 1.5, 0.5],
-  below: 'Voor advies, een nieuwe samenwerking of simpelweg om iets voor een van je gasten te regelen.',
-};
-export const largeTextPlain = largeText.lines.join(' ').replace(/\*/g, '');
+/** The large text after the timeline, line by line. On a narrow screen every part of a line becomes its own line. */
+export const largeText = [['Jouw volgende gast'], ['is misschien al', 'vaste gast'], ['bij een ander.']];
 
 /** A paragraph starts with a light part, the rest is grey. */
 export type Emphasised = { strong?: string; text: string };

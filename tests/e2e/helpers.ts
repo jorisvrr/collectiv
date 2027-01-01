@@ -65,3 +65,46 @@ export const centre = async (locator: Locator) => {
 };
 
 export const opacity = (locator: Locator) => locator.evaluate((e) => Number(getComputedStyle(e).opacity));
+
+/**
+ * Measures the visible letters of the large text in a picture, line by line. offset: distance between the middle of
+ * the line and the middle of the screen, in pixels.
+ */
+export const inkOfLargeText = async (page: Page): Promise<{ offset: number; width: number }[]> => {
+  const { middles, size, width } = await page.locator('#woorden [data-word]').evaluateAll((all) => ({
+    middles: [
+      ...new Set(
+        all.map((e) => {
+          const box = e.querySelector('i')!.getBoundingClientRect();
+          return Math.round((box.top + box.height / 2) * 10) / 10;
+        }),
+      ),
+    ],
+    size: parseFloat(getComputedStyle(all[0]).fontSize),
+    width: document.documentElement.clientWidth,
+  }));
+  // only the letters: everything else is moving or has nothing to do with the alignment
+  const style = await page.addStyleTag({
+    content: 'canvas, header, [data-part="today"], [data-part="still"] { opacity: 0 !important }',
+  });
+  const { data, info } = await sharp(await page.screenshot())
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  await style.evaluate((e) => (e as HTMLElement).remove());
+  const scale = info.width / width;
+  return middles.map((middle) => {
+    const from = Math.round((middle - size * 0.36) * scale);
+    const to = Math.round((middle + size * 0.36) * scale);
+    const columns = Array.from({ length: info.width }, (_, x) => {
+      let light = 0;
+      for (let y = from; y < to; y++) light = Math.max(light, data[(y * info.width + x) * info.channels]);
+      return light;
+    });
+    // low enough to see the words that still have to light up
+    const limit = 12;
+    const left = columns.findIndex((light) => light > limit);
+    const right = columns.findLastIndex((light) => light > limit) + 1;
+    return { offset: ((left + right) / 2 - info.width / 2) / scale, width: (right - left) / scale };
+  });
+};
