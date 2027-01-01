@@ -24,17 +24,14 @@ Last update: 1 January 2027. Branch `feat/membership-website`, only on this comp
 
 New visible text, not in the approved copy:
 
-| Where                                              | Text                                                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Timeline, Vandaag. Leads to the new large text     | Bijna iedere ondernemer staat online. Toch komen nieuwe gasten nog vaak op aanraden van iemand die ze kennen. |
-| Form, telephone number or e-mail address not valid | Controleer je telefoonnummer of e-mailadres.                                                                  |
-| Form, text too long                                | Deze tekst is te lang.                                                                                        |
-| Form, while sending                                | Je bericht wordt verstuurd.                                                                                   |
-| Menu on a phone                                    | Kennismaken                                                                                                   |
-| Page not found                                     | Deze pagina bestaat niet. Terug naar het begin                                                                |
-| Title and description for search engines           | COLLECTIV. Een lidmaatschap voor zelfstandige ondernemers uit verschillende vakgebieden.                      |
-
-The old text of Vandaag was: "Bijna iedere ondernemer staat online, met foto’s, beoordelingen en een nummer om te bellen."
+| Where                                              | Text                                                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Form, telephone number or e-mail address not valid | Controleer je telefoonnummer of e-mailadres.                                             |
+| Form, text too long                                | Deze tekst is te lang.                                                                   |
+| Form, while sending                                | Je bericht wordt verstuurd.                                                              |
+| Menu on a phone                                    | Kennismaken                                                                              |
+| Page not found                                     | Deze pagina bestaat niet. Terug naar het begin                                           |
+| Title and description for search engines           | COLLECTIV. Een lidmaatschap voor zelfstandige ondernemers uit verschillende vakgebieden. |
 
 Also look at the small differences in [decisions.md](decisions.md).
 

@@ -11,6 +11,7 @@ These replace the handoff. The handoff itself is read-only and still shows the o
 | 1 January 2027 | The large text after the timeline is "Jouw volgende gast / is misschien al vaste gast / bij een ander." The explanation below it is gone                                       | "Hoeveel ondernemers ken je goed genoeg om te bellen?" and "Voor advies, een nieuwe samenwerking…" |
 | 1 January 2027 | Every line of it stays in the middle of the screen during the whole animation, also with a pointer. About 35% smaller, first line light and white, the others medium and cream | Lines with indents, and words that flew in from Vandaag                                            |
 | 1 January 2027 | Blue Hour is the reference for scale, calm and timing. The black around the text is part of the design                                                                         |                                                                                                    |
+| 1 January 2027 | Vandaag says "Bijna iedere ondernemer staat online. Toch komen nieuwe gasten nog vaak op aanraden van iemand die ze kennen." It leads to the large text                        | "Bijna iedere ondernemer staat online, met foto’s, beoordelingen en een nummer om te bellen."      |
 
 Chosen while building this, and open to change:
 
