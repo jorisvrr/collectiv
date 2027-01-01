@@ -9,7 +9,6 @@ export const site = {
   city: 'DEN HAAG',
   founder: { name: 'Joris van Rijn', role: 'Oprichter' },
 
-  /** Proposal until the founder approves title and description. */
   title: 'COLLECTIV',
   description: 'Een lidmaatschap voor zelfstandige ondernemers uit verschillende vakgebieden.',
 

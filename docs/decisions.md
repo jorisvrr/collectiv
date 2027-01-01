@@ -13,7 +13,18 @@ These replace the handoff. The handoff itself is read-only and still shows the o
 | 1 January 2027 | Blue Hour is the reference for scale, calm and timing. The black around the text is part of the design                                                                         |                                                                                                    |
 | 1 January 2027 | Vandaag says "Bijna iedere ondernemer staat online. Toch komen nieuwe gasten nog vaak op aanraden van iemand die ze kennen." It leads to the large text                        | "Bijna iedere ondernemer staat online, met foto’s, beoordelingen en een nummer om te bellen."      |
 
-Chosen while building this, and open to change:
+Approved on 1 January 2027, as an addition to the approved copy:
+
+| Where                                              | Text                                                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Form, telephone number or e-mail address not valid | Controleer je telefoonnummer of e-mailadres.                                             |
+| Form, text too long                                | Deze tekst is te lang.                                                                   |
+| Form, while sending                                | Je bericht wordt verstuurd.                                                              |
+| Menu on a phone                                    | Kennismaken                                                                              |
+| Page not found                                     | Deze pagina bestaat niet. Terug naar het begin                                           |
+| Title and description for search engines           | COLLECTIV. Een lidmaatschap voor zelfstandige ondernemers uit verschillende vakgebieden. |
+
+Chosen while building the large text, and open to change:
 
 - The first line lights up from the middle to both sides. From left to right, the visible part would stand left of the middle for a while.
 - On a phone the second line breaks after "al". Three lines fit, but leave too little black beside them.
@@ -40,14 +51,14 @@ Chosen while building this, and open to change:
 
 Each one is small and has a reason. Everything else is equal: see the results in `testing.md`.
 
-| Difference                                                      | Reason                                                |
-| --------------------------------------------------------------- | ----------------------------------------------------- |
-| Sources in the credits are links, underlined                    | Required by the handoff and the licences              |
-| "VOORBEELD" on the back of a card is #666662                    | The original grey had too little contrast             |
-| Benefits are headings (`h3`) with a button                      | Screen readers. Same appearance                       |
-| The carousel waits while the keyboard is used in it             | Otherwise the focused card drifts away                |
-| Without WebGL the still picture leaves during the timeline      | It covered the text of 1993 and 1998                  |
-| Turning a phone keeps the place on the page                     | In the prototype the reader ended at another section  |
-| 8 pixels between the two labels of a news card                  | On a phone in landscape they touched                  |
-| Page without JavaScript, and after an error                     | Did not exist. Same style, everything readable        |
-| A wrong telephone number or e-mail address gets its own message | Server and browser check both. The text is a proposal |
+| Difference                                                      | Reason                                               |
+| --------------------------------------------------------------- | ---------------------------------------------------- |
+| Sources in the credits are links, underlined                    | Required by the handoff and the licences             |
+| "VOORBEELD" on the back of a card is #666662                    | The original grey had too little contrast            |
+| Benefits are headings (`h3`) with a button                      | Screen readers. Same appearance                      |
+| The carousel waits while the keyboard is used in it             | Otherwise the focused card drifts away               |
+| Without WebGL the still picture leaves during the timeline      | It covered the text of 1993 and 1998                 |
+| Turning a phone keeps the place on the page                     | In the prototype the reader ended at another section |
+| 8 pixels between the two labels of a news card                  | On a phone in landscape they touched                 |
+| Page without JavaScript, and after an error                     | Did not exist. Same style, everything readable       |
+| A wrong telephone number or e-mail address gets its own message | Server and browser check both. Text approved         |

@@ -128,7 +128,6 @@ export const invitation = {
     failed: 'Het versturen is niet gelukt. Probeer het nog een keer, of bel of mail me direct.',
     /* approved for as long as nothing is sent */
     test: 'Bedankt voor je bericht. Dit is een prototype, er is dus niets verstuurd.',
-    /* proposals, not yet approved by the founder */
     contact: 'Controleer je telefoonnummer of e-mailadres.',
     tooLong: 'Deze tekst is te lang.',
     sending: 'Je bericht wordt verstuurd.',
@@ -184,5 +183,4 @@ export const footer = {
   },
 };
 
-/** Proposal, not yet approved by the founder. */
 export const notFoundPage = { title: 'Deze pagina bestaat niet', back: 'Terug naar het begin' };

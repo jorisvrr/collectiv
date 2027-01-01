@@ -22,18 +22,9 @@ Last update: 1 January 2027. Branch `feat/membership-website`, only on this comp
 
 ## Needs approval of the founder
 
-New visible text, not in the approved copy:
+All visible text is approved. List new text here until the founder agrees.
 
-| Where                                              | Text                                                                                     |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Form, telephone number or e-mail address not valid | Controleer je telefoonnummer of e-mailadres.                                             |
-| Form, text too long                                | Deze tekst is te lang.                                                                   |
-| Form, while sending                                | Je bericht wordt verstuurd.                                                              |
-| Menu on a phone                                    | Kennismaken                                                                              |
-| Page not found                                     | Deze pagina bestaat niet. Terug naar het begin                                           |
-| Title and description for search engines           | COLLECTIV. Een lidmaatschap voor zelfstandige ondernemers uit verschillende vakgebieden. |
-
-Also look at the small differences in [decisions.md](decisions.md).
+Still to look at: the small differences from the prototype in [decisions.md](decisions.md).
 
 ## Needed before publication
 
