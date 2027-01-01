@@ -1,6 +1,6 @@
 # Progress
 
-Last update: 1 January 2027. Branch `feat/membership-website`, only on this computer. Nothing was pushed or published.
+Last update: 1 January 2027. Branch `feat/membership-website`, pushed on 1 January 2027 to the private repository on GitHub. Not merged, not published.
 
 ## Finished
 
@@ -18,7 +18,7 @@ Last update: 1 January 2027. Branch `feat/membership-website`, only on this comp
 ## Next step
 
 1. Check the page on a real iPhone: steps in [testing.md](testing.md).
-2. Before the first push: the repository on GitHub is public. It would show the portrait, the signature and this list. Make it private first.
+2. Keep the repository on GitHub private. It contains the portrait, the signature and this list. Every next push needs permission.
 
 ## Needs approval of the founder
 
