@@ -3,6 +3,7 @@ import { exampleBusinesses, type ExampleBusiness } from '@/content/examples';
 import { example, members } from '@/content/page';
 import { Paragraphs } from '../../ui/Paragraphs';
 import { Photo } from '../../ui/Photo';
+import shared from '../../ui/shared.module.css';
 import styles from './Members.module.css';
 
 const PLATES = [0, 1, 2, 3, 4, 5, 6];
@@ -40,8 +41,8 @@ function Card({ business }: { business: ExampleBusiness }) {
       data-id={id}
       data-partner={partner}
       aria-expanded="false"
-      aria-label={`Voorbeeld: ${trade}. ${title}. ${text}`}
     >
+      <span className={shared.hidden}>{`Voorbeeld: ${trade}. ${title}. ${text}`}</span>
       {PLATES.map((plate) => (
         <span key={plate} className={styles.plate} style={{ '--plate': plate } as CSSProperties} aria-hidden="true">
           <span className={styles.front}>

@@ -4,7 +4,7 @@ import { navigation } from '@/content/page';
 import { Label, LabelButton, LabelLink } from '../ui/Label';
 import styles from './Header.module.css';
 
-/** Navigation, the menu of a phone and the two labels in the lower corners of the hero. */
+/** Navigation, and the menu of a phone. */
 export function Header() {
   return (
     <>
@@ -33,18 +33,24 @@ export function Header() {
           aria-controls="menu"
         />
       </header>
-      <div id="menu" className={styles.sheet} data-part="sheet" hidden>
+      <nav id="menu" className={styles.sheet} data-part="sheet" aria-label={navigation.menuLabel} hidden>
         {menuLinks.map(({ href, menu }) => (
           <a key={href} href={href}>
             {menu}
           </a>
         ))}
         <a href="#kennismaken">{navigation.inviteMenu}</a>
-      </div>
-      <div className={styles.corners}>
-        <Label text={site.city} quiet data-entrance="" />
-        <LabelLink text={navigation.invite} href="#kennismaken" button data-entrance="" />
-      </div>
+      </nav>
     </>
+  );
+}
+
+/** The two labels in the lower corners of the first screen. */
+export function Corners() {
+  return (
+    <div className={styles.corners}>
+      <Label text={site.city} quiet data-entrance="" />
+      <LabelLink text={navigation.invite} href="#kennismaken" button data-entrance="" />
+    </div>
   );
 }

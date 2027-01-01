@@ -2,6 +2,7 @@ import { newsItems, type NewsItem } from '@/content/news';
 import { example, news } from '@/content/page';
 import { LabelButton } from '../../ui/Label';
 import { Photo } from '../../ui/Photo';
+import shared from '../../ui/shared.module.css';
 import styles from './News.module.css';
 
 /** Curved carousel. Every message is there twice, so the ring is always full. */
@@ -40,16 +41,16 @@ function Card({ item, copy = false }: { item: NewsItem; copy?: boolean }) {
       type="button"
       className={styles.card}
       data-part="news-card"
-      aria-label={`${item.example ? 'Voorbeeld. ' : ''}${kind.toLowerCase()}: ${title}. ${text}`}
       aria-hidden={copy || undefined}
       tabIndex={copy ? -1 : undefined}
     >
-      <span className={styles.front}>
+      <span className={shared.hidden}>{`${item.example ? 'Voorbeeld. ' : ''}${kind}: ${title}. ${text}`}</span>
+      <span className={styles.front} aria-hidden="true">
         {label}
         <Photo picture={picture} alt="" draggable={false} sizes="(max-width: 820px) 62vw, 24vw" />
         <strong>{title}</strong>
       </span>
-      <span className={styles.back}>
+      <span className={styles.back} aria-hidden="true">
         {label}
         <strong>{title}</strong>
         {text}

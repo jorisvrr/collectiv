@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Experience } from '@/components/Experience';
-import { Header } from '@/components/layout/Header';
+import { Corners, Header } from '@/components/layout/Header';
 import { Layers } from '@/components/layout/Layers';
 import { Footer } from '@/components/sections/footer/Footer';
 import { Hero } from '@/components/sections/hero/Hero';
@@ -27,6 +27,7 @@ export default function MembershipPage() {
       <Layers />
       <Header />
       <main>
+        <Corners />
         <Hero />
         <Membership />
         <Situation />
