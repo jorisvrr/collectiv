@@ -1,0 +1,38 @@
+# dependencies
+/node_modules
+.pnp*
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# environment: only the example is committed
+.env*
+!.env.example
+
+# tests and comparisons (pictures of the approved prototype never enter the repository)
+/test-results/
+/playwright-report/
+/tests/visual/output/
+/coverage
+
+# internal handoff and business documents must never be committed
+COLLECTIV-Development-Handoff/
+membership-company/
+website-prototype/
+*.blend
+*.mp4
+*.mov
+*.zip
+
+# system and editor files
+.DS_Store
+*.pem
+*.log
+.idea/
+.vscode/
+.vercel
+.claude/settings.local.json
