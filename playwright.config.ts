@@ -10,6 +10,10 @@ const graphics =
     : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const chromium = { ...devices['Desktop Chrome'], launchOptions: { args: graphics } };
 
+/** The unit tests need no browser and no build. */
+const chosen = process.argv.filter((argument) => argument.startsWith('--project'));
+const onlyCalculations = chosen.length === 1 && chosen[0] === '--project=unit';
+
 /**
  * unit: calculations and the server part of the form, without a browser.
  * desktop, phone, sizes, conditions: the page itself in Chromium. safari and iphone: the most important parts in WebKit.
@@ -50,7 +54,7 @@ export default defineConfig({
     },
     { name: 'iphone', testMatch: 'e2e/safari/*.spec.ts', use: devices['iPhone 14'] },
   ],
-  webServer: process.argv.some((argument) => argument === '--project=unit')
+  webServer: onlyCalculations
     ? undefined
     : {
         command: `node node_modules/next/dist/bin/next start -p ${port}`,
