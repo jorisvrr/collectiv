@@ -1,6 +1,6 @@
 # Progress
 
-Last update: 1 January 2027. Branch `feat/membership-website`, pushed on 1 January 2027 to the private repository on GitHub. Not merged, not published.
+Last update: 1 January 2027. The website is on `main`, in the private repository on GitHub. Not published.
 
 ## Finished
 
