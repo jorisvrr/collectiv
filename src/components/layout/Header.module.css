@@ -127,6 +127,12 @@
 :global(html:not(.js)) .header {
   position: absolute;
 }
+:global(html:not(.js)) .nav {
+  transform: none;
+}
+:global(html:not(.js)) .header .invite {
+  display: none;
+}
 :global(html:not(.js)) .corners {
   position: absolute;
   top: calc(100svh - 66px);

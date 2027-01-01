@@ -1,6 +1,6 @@
 import { invitation } from '@/content/page';
 import { checkContact, initialState, OPENED, TRAP, type ContactState } from '@/lib/contact-form';
-import { chooseDelivery } from './delivery';
+import { chooseDelivery, type Delivery } from './delivery';
 import { Guard } from './guard';
 
 const { messages } = invitation;
@@ -16,14 +16,20 @@ export const submitContact = async (data: FormData, address: string, guard: Guar
   // A refusal is always visible, so a person who is mistaken for a program knows that nothing arrived
   const failed: ContactState = { ...initialState, status: 'failed', message: messages.failed, values: message };
   if (!guard.looksHuman(data.get(TRAP), data.get(OPENED))) return failed;
+  let delivery: Delivery;
   try {
-    const delivery = chooseDelivery();
-    const done: ContactState =
-      delivery.kind === 'test'
-        ? { ...initialState, status: 'test', message: messages.test }
-        : { ...initialState, status: 'sent', message: messages.sent };
-    if (guard.isRepeated(message)) return done;
-    if (!guard.allows(address)) return failed;
+    delivery = chooseDelivery();
+  } catch (error) {
+    console.error('The form is not set up:', (error as Error).message);
+    return failed;
+  }
+  const done: ContactState =
+    delivery.kind === 'test'
+      ? { ...initialState, status: 'test', message: messages.test }
+      : { ...initialState, status: 'sent', message: messages.sent };
+  if (guard.isRepeated(message)) return done;
+  if (!guard.allows(address)) return failed;
+  try {
     await delivery.send(message);
     guard.remember(message);
     return done;
