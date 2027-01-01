@@ -19,6 +19,11 @@
   height: 200px;
   margin: -100px;
   pointer-events: none;
+  transition: opacity 0.35s;
+}
+/* In the timeline the object falls apart. A single picture would cover the text there */
+.still[data-apart] {
+  opacity: 0 !important;
 }
 
 .count {

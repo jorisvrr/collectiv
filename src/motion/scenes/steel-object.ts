@@ -1,5 +1,5 @@
 import { clamp, follow, io, QUARTER } from '../core/easing';
-import { part } from '../core/dom';
+import { flag, part } from '../core/dom';
 import type { Frame, Stage } from '../core/scene';
 import { createSpring, spring } from '../core/spring';
 import { PLATES, type Story } from '../core/story';
@@ -280,7 +280,9 @@ export class SteelObject {
       canvas.style.visibility = 'hidden';
       still.style.display = 'block';
     }
-    still.style.transform = `translate(${pose.x}px,${pose.y}px) scale(${pose.size / 200})`;
+    // one picture cannot fall apart into seven plates, so it leaves until they are together again
+    flag(still, 'data-apart', Boolean(pose.plates));
+    if (!pose.plates) still.style.transform = `translate(${pose.x}px,${pose.y}px) scale(${pose.size / 200})`;
   }
 
   /** Click: a quarter turn. Drag: look around the object. */

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { difference, expect, loaded, scrollTo, test, topOf } from '../helpers';
+import { difference, expect, loaded, scrollInto, scrollTo, test, topOf } from '../helpers';
 
 /** Counts what the page makes and releases on the graphics card. */
 const count = (page: Page) =>
@@ -117,7 +117,11 @@ test('a browser without WebGL2 shows a picture of the object', async ({ page, op
   const still = page.locator('[data-part="still"]');
   await expect(still).toBeVisible();
   expect(await still.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(400);
+  // it leaves while the plates would stand between the years, otherwise it covers the text
+  await scrollInto(page, '#tijdlijn', 0.3, 900);
+  await expect(still).toHaveCSS('opacity', '0');
   await page.locator('header').first().getByRole('link', { name: 'LIDMAATSCHAP' }).click();
   await page.waitForTimeout(1500);
   await expect(page.getByRole('heading', { name: 'Het lidmaatschap' })).toBeInViewport();
+  await expect(still).toHaveCSS('opacity', '1');
 });

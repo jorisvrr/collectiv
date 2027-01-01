@@ -64,6 +64,7 @@
 .card small {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   position: absolute;
   left: 18px;
   right: 18px;

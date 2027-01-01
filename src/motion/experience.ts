@@ -2,6 +2,7 @@ import { part, parts } from './core/dom';
 import { ImageLoader } from './core/images';
 import { Labels } from './core/labels';
 import { Loop } from './core/loop';
+import { Place } from './core/place';
 import { Pointer } from './core/pointer';
 import type { Frame, Scene, Stage } from './core/scene';
 import { PLATES, Story } from './core/story';
@@ -141,10 +142,12 @@ export const startExperience = async (root: HTMLElement, options: ExperienceOpti
     images.rest();
   });
 
+  const place = new Place(stage, [...root.querySelectorAll<HTMLElement>('main > section, footer')]);
   const measure = () => {
     view.measure();
     steel.layout();
     for (const scene of scenes) scene.layout?.();
+    place.restore();
   };
   const loop = new Loop((now, dt, elapsed) => {
     try {
@@ -191,6 +194,7 @@ export const startExperience = async (root: HTMLElement, options: ExperienceOpti
       // on a phone the height changes constantly because of the browser bar
       if (view.phone && window.innerWidth === width) return;
       width = window.innerWidth;
+      place.keep();
       clearTimeout(timer);
       timer = setTimeout(measure, RESIZE_DELAY);
     },

@@ -41,3 +41,31 @@ test('the browser bar does not move the layout', async ({ page, open }) => {
   expect(await page.locator('#tijdlijn').evaluate((e) => (e as HTMLElement).style.height)).toBe(section);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 });
+
+test('somebody who turns the phone stays in the same part of the page', async ({ page, open }) => {
+  await open('/?nogl');
+  const part = () =>
+    page.evaluate(() => {
+      const middle = window.innerHeight / 2;
+      const sections = [...document.querySelectorAll('main > section, footer')].filter((e) => {
+        const { top, bottom } = e.getBoundingClientRect();
+        return top <= middle && bottom > middle;
+      });
+      return sections[sections.length - 1]?.id;
+    });
+  for (const id of ['lidmaatschap', 'tijdlijn', 'nieuws', 'brief', 'kennismaken', 'vragen']) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    await scrollTo(page, (await topOf(page, `#${id}`)) + 120, 300);
+    expect(await part()).toBe(id);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(500);
+    expect(await part()).toBe(id);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(400);
+  await scrollTo(page, 0, 400);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

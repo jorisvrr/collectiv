@@ -10,6 +10,12 @@ test('an example card opens with the mouse and its partner responds', async ({ p
   await page.mouse.move(first.x, first.y);
   await expect(cards.first()).toHaveAttribute('aria-expanded', 'true');
   await expect(cards.nth(1)).toHaveAttribute('data-responds', '');
+  // the plate under the pointer turns first, the others follow in both directions
+  const waits = await cards
+    .first()
+    .locator('[data-part="plate"]')
+    .evaluateAll((all) => all.map((e) => Math.round(Number((e as HTMLElement).style.getPropertyValue('--wait')))));
+  expect(waits).toEqual([3, 2, 1, 0, 1, 2, 3]);
   await page.mouse.move(5, 5);
   await expect(page.locator('[data-part="member"][aria-expanded="true"]')).toHaveCount(0);
 });

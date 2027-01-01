@@ -44,7 +44,13 @@ function Card({ business }: { business: ExampleBusiness }) {
     >
       <span className={shared.hidden}>{`Voorbeeld: ${trade}. ${title}. ${text}`}</span>
       {PLATES.map((plate) => (
-        <span key={plate} className={styles.plate} style={{ '--plate': plate } as CSSProperties} aria-hidden="true">
+        <span
+          key={plate}
+          className={styles.plate}
+          style={{ '--plate': plate } as CSSProperties}
+          data-part="plate"
+          aria-hidden="true"
+        >
           <span className={styles.front}>
             <span>
               <Photo

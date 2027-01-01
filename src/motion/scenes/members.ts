@@ -1,5 +1,5 @@
 import { clamp } from '../core/easing';
-import { flag } from '../core/dom';
+import { flag, parts } from '../core/dom';
 import type { Scene, Stage } from '../core/scene';
 
 /**
@@ -54,7 +54,7 @@ export class Members implements Scene {
   /** The plate nearest to the pointer turns first. */
   private turnFrom(card: HTMLElement, x: number): void {
     const box = card.getBoundingClientRect();
-    const plates = [...card.children] as HTMLElement[];
+    const plates = parts(card, 'plate');
     const at = clamp((x - box.left) / box.width) * (plates.length - 1);
     plates.forEach((plate, k) => plate.style.setProperty('--wait', Math.abs(k - at).toFixed(2)));
   }
