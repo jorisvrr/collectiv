@@ -97,6 +97,7 @@ const films = [
     name: '11-footer',
     length: 6,
     times: [0, 2, 6],
+    screensFromEnd: [1.8, 1, 1],
     pointer: [
       [3, 0.05, 0.8],
       [5.4, 0.9, 0.8],
@@ -166,10 +167,15 @@ const record = async (browser, film) => {
     }
     await page.evaluate(() => window.__fast(90));
     path = film.times.map((t, i) => [t, positions[film.name][i]]);
+    if (film.screensFromEnd) {
+      // another computer may round the lines of text differently, so the end of the page is measured here
+      const end = await page.evaluate(() => document.documentElement.scrollHeight);
+      path = film.times.map((t, i) => [t, Math.round(end - size.height * film.screensFromEnd[i])]);
+    }
     await page.evaluate((y) => window.scrollTo(0, y), path[0][1]);
     await page.evaluate(() => window.__fast(60));
     // pictures load in real time, while the clock of the page stands still
-    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(700);
     await page.evaluate(() => window.__fast(2));
   }
   const file = join(folder, `${film.name}.mp4`);
