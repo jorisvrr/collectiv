@@ -22,7 +22,9 @@ test.afterEach(() => {
 
 test('the first three fields are needed', () => {
   const result = checkContact(form({ naam: '  ', contact: '' }));
-  expect(result).toMatchObject({ state: { status: 'invalid', message: messages.incomplete, invalid: ['naam', 'contact'] } });
+  expect(result).toMatchObject({
+    state: { status: 'invalid', message: messages.incomplete, invalid: ['naam', 'contact'] },
+  });
 });
 
 test('a telephone number or an e-mail address', () => {
